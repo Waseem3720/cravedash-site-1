@@ -117,6 +117,7 @@ export function mapConfig(payload) {
     },
     paymentMethods: payload.payment_methods || payload.payments || null,
     branches: mapBranches(payload.branches),
+    googleClientId: payload.google_client_id || import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
     story: mapStory(payload),
     contact: mapContact(payload)
   }

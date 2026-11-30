@@ -79,6 +79,7 @@ export function StorefrontProvider({ children }) {
   const [branchId, setBranchId] = useState(readStoredBranch)
   const [story, setStory] = useState(null)
   const [contact, setContact] = useState(null)
+  const [googleClientId, setGoogleClientId] = useState(import.meta.env.VITE_GOOGLE_CLIENT_ID || '')
   // Each load gets a number; an older response that arrives late is ignored.
   const requestRef = useRef(0)
 
@@ -105,6 +106,7 @@ export function StorefrontProvider({ children }) {
     if (configResult.status === 'fulfilled') {
       const mapped = mapConfig(configResult.value)
       if (mapped?.ordering) setOrdering(withDefaults(mapped.ordering))
+      if (mapped?.googleClientId) setGoogleClientId(mapped.googleClientId)
       setStory(mapped?.story || null)
       setContact(mapped?.contact || null)
       const configBranches = mapped?.branches || []
@@ -175,9 +177,10 @@ export function StorefrontProvider({ children }) {
       selectedBranch,
       selectBranch,
       story,
-      profile
+      profile,
+      googleClientId
     }),
-    [catalog, banners, ordering, source, error, refresh, branches, branchId, selectedBranch, selectBranch, story, profile]
+    [catalog, banners, ordering, source, error, refresh, branches, branchId, selectedBranch, selectBranch, story, profile, googleClientId]
   )
 
   return <StorefrontContext.Provider value={value}>{children}</StorefrontContext.Provider>

@@ -4,6 +4,7 @@ import Icon from '../ui/Icon'
 import { useAuth } from '../../context/AuthContext'
 import { useUI } from '../../context/UIContext'
 import { useToast } from '../../context/ToastContext'
+import { useStorefront } from '../../context/StorefrontContext'
 
 import * as authApi from '../../api/auth'
 
@@ -12,6 +13,7 @@ const UK_MOBILE_RE = /^07\d{9}$/
 
 function LoginForm({ onSwitch }) {
   const { login, loginWithSocial } = useAuth()
+  const { googleClientId: configGoogleClientId } = useStorefront()
   const { closeAuth } = useUI()
   const { toast } = useToast()
   const [email, setEmail] = useState('')
@@ -24,11 +26,29 @@ function LoginForm({ onSwitch }) {
     setBusy(true)
     try {
       if (provider === 'google') {
-        const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+        const googleClientId = configGoogleClientId || import.meta.env.VITE_GOOGLE_CLIENT_ID
         if (!googleClientId) {
-          throw new Error('Google sign-in is currently unavailable. Please try another method.')
+          throw new Error('Google sign-in is not configured yet. Please enter the Google OAuth Client ID in your restaurant dashboard.')
         }
-        if (typeof window.google === 'undefined') {
+        if (typeof window.google === 'undefined' || !window.google?.accounts?.id) {
+          await new Promise((resolve, reject) => {
+            const existingScript = document.querySelector('script[src*="accounts.google.com/gsi/client"]')
+            if (existingScript) {
+              existingScript.addEventListener('load', resolve)
+              existingScript.addEventListener('error', reject)
+              setTimeout(resolve, 1500)
+              return
+            }
+            const script = document.createElement('script')
+            script.src = 'https://accounts.google.com/gsi/client'
+            script.async = true
+            script.defer = true
+            script.onload = resolve
+            script.onerror = () => reject(new Error('Failed to load Google Sign-In script.'))
+            document.head.appendChild(script)
+          })
+        }
+        if (typeof window.google === 'undefined' || !window.google?.accounts?.id) {
           throw new Error('Google sign-in service is initializing. Please try again.')
         }
         // Initialize Google Prompt / Token flow
