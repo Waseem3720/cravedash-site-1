@@ -14,6 +14,12 @@ export function checkPostcode(postcode) {
   return api.get('/public/check-postcode', { query: { postcode }, timeout: 8000 })
 }
 
+/** Address lookup for the delivery checkout dropdown (proxied through backend using Dashboard key) */
+export function lookupPostcodeAddresses(postcode) {
+  const pc = String(postcode || '').trim().replace(/\s+/g, '')
+  return api.get('/public/postcode-lookup', { query: { postcode: pc }, timeout: 10000 })
+}
+
 /** Home page hero banners: the restaurant's banners arrive with the public config. */
 export async function getBanners() {
   const config = await api.get('/public/config')

@@ -18,7 +18,7 @@ const DEALS_CATEGORY = {
 }
 
 export default function MenuSection({ showHeading = true }) {
-  const { categories, products, deals } = useStorefront()
+  const { categories, products, deals, isLoading, error, source, refresh } = useStorefront()
   const [query, setQuery] = useState('')
   const [activeId, setActiveId] = useState(DEALS_CATEGORY_ID)
   const sectionRefs = useRef({})
@@ -223,9 +223,24 @@ export default function MenuSection({ showHeading = true }) {
                     )
                   })}
 
-                {visibleCategories.length === 0 && (
+                {isLoading && (
+                  <p className="pp-empty">Loading menu…</p>
+                )}
+
+                {!isLoading && source === 'error' && (
+                  <div className="pp-empty">
+                    <p>{error || 'Could not load the menu right now.'}</p>
+                    <button type="button" className="btn btn--ghost" onClick={refresh}>
+                      Try again
+                    </button>
+                  </div>
+                )}
+
+                {!isLoading && source !== 'error' && visibleCategories.length === 0 && (
                   <p className="pp-empty">
-                    No dishes match “{query}”. Try another search or clear the field.
+                    {term
+                      ? `No dishes match “${query}”. Try another search or clear the field.`
+                      : 'No menu items are assigned to this branch yet.'}
                   </p>
                 )}
               </div>

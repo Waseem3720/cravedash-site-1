@@ -117,6 +117,12 @@ export function StorefrontProvider({ children }) {
         activeBranch = fallback ? fallback.id : ''
       }
       setBranchId(activeBranch)
+    } else {
+      setError(configResult.reason?.message || 'Could not load storefront configuration')
+      setCatalog(EMPTY)
+      setBanners([])
+      setSource('error')
+      return
     }
 
     const [catalogResult, bannerResult] = await Promise.allSettled([getCatalog(activeBranch), getBanners()])
@@ -127,7 +133,7 @@ export function StorefrontProvider({ children }) {
       const mapped = mapCatalog(catalogResult.value) || { categories: [], products: [], deals: [] }
       setCatalog({ categories: mapped.categories, products: mapped.products, deals: mapped.deals })
     } else {
-      setCatalog(isApiConfigured() ? EMPTY : DEMO)
+      setCatalog(EMPTY)
     }
 
     if (bannerResult.status === 'fulfilled' && Array.isArray(bannerResult.value)) {
@@ -138,7 +144,7 @@ export function StorefrontProvider({ children }) {
 
     const failures = [configResult, catalogResult, bannerResult].filter((r) => r.status === 'rejected')
     setError(failures.length ? failures[0].reason?.message || 'Some storefront data could not load' : '')
-    setSource(catalogResult.status === 'fulfilled' ? 'api' : 'demo')
+    setSource(catalogResult.status === 'fulfilled' ? 'api' : 'error')
   }, [])
 
   useEffect(() => {

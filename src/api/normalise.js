@@ -153,13 +153,13 @@ export function mapStory(payload) {
 export function mapBranches(list) {
   if (!Array.isArray(list)) return []
   return list
-    .filter((branch) => branch && (branch.status === undefined || branch.status === 1 || branch.status === true))
+    .filter((branch) => branch && branch.status !== false && branch.status !== 0 && branch.status !== 'false')
     .map((branch) => ({
       id: String(branch.id),
       name: branch.name || `Branch ${branch.id}`,
       address: branch.address || '',
       image: branch.image || branch.cover_image || '',
-      isDefault: Boolean(branch.is_default)
+      isDefault: Boolean(branch.is_default || branch.isDefault || branch.type === 'Main' || branch.branch_type === 'Main')
     }))
 }
 
